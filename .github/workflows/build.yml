@@ -1,0 +1,94 @@
+name: Mixxx iPad
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+concurrency: mixxx-ipad
+permissions:
+  contents: write
+env:
+  DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+  VCPKG_COMMIT: 0af8c2b351265cd9ccffc347261f5575cf17289a
+  MIXXX_COMMIT: a563338cb8b6fda5e7d9b4c4700d1de7ca74a133
+  VCPKG_BINARY_SOURCES: clear;files,/Users/runner/vcpkg-cache,readwrite
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: |
+          for x in /Applications/Xcode*.app; do
+            [ -L "$x" ] && continue
+            [ "$x/Contents/Developer" -ef "$DEVELOPER_DIR" ] || sudo rm -rf "$x"
+          done
+          sudo rm -rf /Library/Developer/CoreSimulator /usr/local/share/dotnet ~/Library/Android
+          mkdir -p ~/vcpkg-cache
+          df -h /
+          xcrun --sdk iphoneos --show-sdk-version
+      - name: Tools
+        run: brew install autoconf autoconf-archive automake libtool nasm ninja pkgconf
+      - name: Get sources
+        run: |
+          git clone https://github.com/mixxxdj/vcpkg vcpkg
+          git -C vcpkg checkout "$VCPKG_COMMIT"
+          git -C vcpkg apply "$PWD/patches/vcpkg.patch"
+          git clone https://github.com/Blindsmyth/mixxx-for-ios mixxx
+          git -C mixxx checkout "$MIXXX_COMMIT"
+          git -C mixxx apply "$PWD/patches/mixxx.patch"
+      - name: Restore finished libraries
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/vcpkg-cache
+          key: vcpkg-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: vcpkg-
+      # Stops before the 6 h job limit so finished libraries get saved; a re-run resumes.
+      - name: Build libraries
+        timeout-minutes: 270
+        working-directory: vcpkg
+        run: |
+          ./bootstrap-vcpkg.sh -disableMetrics
+          ./vcpkg install --triplet arm64-ios-release --host-triplet arm64-osx-min1100-release --clean-after-build
+      - name: Save finished libraries
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ~/vcpkg-cache
+          key: vcpkg-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Build Mixxx (unsigned)
+        run: |
+          printf 'CODE_SIGNING_ALLOWED = NO\nCODE_SIGNING_REQUIRED = NO\n' > nosign.xcconfig
+          export XCODE_XCCONFIG_FILE="$PWD/nosign.xcconfig"
+          cmake -G Xcode -S mixxx -B build \
+            -DCMAKE_TOOLCHAIN_FILE="$PWD/vcpkg/scripts/buildsystems/vcpkg.cmake" \
+            -DVCPKG_MANIFEST_MODE=OFF \
+            -DVCPKG_INSTALLED_DIR="$PWD/vcpkg/vcpkg_installed" \
+            -DVCPKG_OVERLAY_TRIPLETS="$PWD/vcpkg/overlay/triplets" \
+            -DVCPKG_TARGET_TRIPLET=arm64-ios-release \
+            -DVCPKG_HOST_TRIPLET=arm64-osx-min1100-release \
+            -DMIXXX_VCPKG_ROOT="$PWD/vcpkg" \
+            -DCMAKE_OSX_SYSROOT=iphoneos -DQML=ON -DRUBBERBAND=OFF -DBUILD_TESTING=OFF \
+            -DIOS_DEVELOPMENT_TEAM= -DIOS_BUNDLE_IDENTIFIER=mx.marco.mixxx
+          cmake --build build --config Release --target mixxx
+      - name: Package IPA
+        run: |
+          APP=$(find build -type d -name '*.app' -path '*Release-iphoneos*' | head -1)
+          test -n "$APP"
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry Mixxx-iPad.ipa Payload
+          ls -lh Mixxx-iPad.ipa
+      - name: Publish IPA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "build-${{ github.run_number }}" Mixxx-iPad.ipa --prerelease --title "Mixxx iPad ${{ github.run_number }}" --notes "Experimental. No usar en vivo sin probar horas con la DDJ-SX2."
+      - name: Save logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: |
+            vcpkg/buildtrees/**/*.log
+            build/CMakeFiles/*.log
+            build/CMakeFiles/*.yaml

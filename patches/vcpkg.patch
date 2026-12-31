@@ -1,0 +1,132 @@
+diff --git a/overlay/ports/portaudio/0001-Add-basic-support-for-iOS-to-portaudio.patch b/overlay/ports/portaudio/0001-Add-basic-support-for-iOS-to-portaudio.patch
+index fb0c68a41..a56361ab6 100644
+--- a/overlay/ports/portaudio/0001-Add-basic-support-for-iOS-to-portaudio.patch
++++ b/overlay/ports/portaudio/0001-Add-basic-support-for-iOS-to-portaudio.patch
+@@ -260,7 +260,7 @@ index 0000000..37d605e
+ +	deviceInfo->name = "Default";
+ +	deviceInfo->defaultSampleRate = 48000;
+ +	deviceInfo->maxInputChannels = 1;
+-+	deviceInfo->maxOutputChannels = 2;
+++	deviceInfo->maxOutputChannels = 4;
+ +
+ +	deviceInfo->defaultLowInputLatency = 0.008;
+ +	deviceInfo->defaultHighInputLatency = 0.080;
+diff --git a/vcpkg.json b/vcpkg.json
+index 690bcc201..6595647fe 100644
+--- a/vcpkg.json
++++ b/vcpkg.json
+@@ -9,27 +9,10 @@
+     "qt6"
+   ],
+   "features": {
+-    "qt5": {
+-      "description": "Build with Qt 5",
+-      "dependencies": [
+-        "qt5-base",
+-        "qt5-declarative",
+-        "qt5-script",
+-        "qt5-svg",
+-        "qt5-translations",
+-        "qtkeychain"
+-      ]
+-    },
+     "qt6": {
+       "description": "Build with Qt 6",
+       "dependencies": [
+         "qt5compat",
+-        {
+-          "name": "qtbase",
+-          "features": [
+-            "shared-mime-info"
+-          ]
+-        },
+         "qtdeclarative",
+         {
+           "name": "qtmultimedia",
+@@ -49,16 +32,35 @@
+           "platform": "linux"
+         },
+         "qtsvg",
+-        "qttranslations",
+-        "qtkeychain-qt6"
++        "qtkeychain-qt6",
++        {
++          "name": "qtbase",
++          "default-features": false,
++          "features": [
++            "brotli",
++            "concurrent",
++            "dnslookup",
++            "doubleconversion",
++            "freetype",
++            "gui",
++            "harfbuzz",
++            "jpeg",
++            "network",
++            "pcre2",
++            "png",
++            "securetransport",
++            "sql",
++            "sql-sqlite",
++            "testlib",
++            "thread",
++            "widgets"
++          ]
++        }
+       ]
+     }
+   },
+   "dependencies": [
+-    "7zip",
+     "ableton-link",
+-    "benchmark",
+-    "bit7z",
+     "chromaprint",
+     "fdk-aac",
+     {
+@@ -70,12 +72,6 @@
+     },
+     "fftw3",
+     "grantlee",
+-    "gtest",
+-    "hidapi",
+-    {
+-      "name": "hss1394",
+-      "platform": "windows | osx"
+-    },
+     "libdjinterop",
+     "libebur128",
+     "libflac",
+@@ -93,29 +89,17 @@
+     "libogg",
+     "libopusenc",
+     "libsndfile",
+-    "libusb",
+     "libvorbis",
+-    "lilv",
+     "mp3lame",
+     "ms-gsl",
+     "opus",
+     "opusfile",
+-    {
+-      "name": "portaudio",
+-      "features": [
+-        "asio"
+-      ]
+-    },
++    "portaudio",
+     "portmidi",
+     "protobuf",
+     "pthreads",
+-    "rubberband",
+     "soundtouch",
+     "taglib",
+-    {
+-      "name": "upower",
+-      "platform": "linux"
+-    },
+     "wavpack"
+   ]
+-}
++}
+\ No newline at end of file
