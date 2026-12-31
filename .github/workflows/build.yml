@@ -49,7 +49,7 @@ jobs:
         working-directory: vcpkg
         run: |
           ./bootstrap-vcpkg.sh -disableMetrics
-          ./vcpkg install --triplet arm64-ios-release --host-triplet arm64-osx-min1100-release --clean-after-build
+          ./vcpkg install --triplet arm64-ios-release --host-triplet arm64-osx-min1100-release --clean-after-build --keep-going
       - name: Save finished libraries
         if: always()
         uses: actions/cache/save@v4

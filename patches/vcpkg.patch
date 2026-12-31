@@ -12,7 +12,7 @@ index fb0c68a41..a56361ab6 100644
  +	deviceInfo->defaultLowInputLatency = 0.008;
  +	deviceInfo->defaultHighInputLatency = 0.080;
 diff --git a/vcpkg.json b/vcpkg.json
-index 690bcc201..6595647fe 100644
+index 690bcc201..7b513f81a 100644
 --- a/vcpkg.json
 +++ b/vcpkg.json
 @@ -9,27 +9,10 @@
@@ -43,7 +43,7 @@ index 690bcc201..6595647fe 100644
          "qtdeclarative",
          {
            "name": "qtmultimedia",
-@@ -49,16 +32,35 @@
+@@ -49,33 +32,48 @@
            "platform": "linux"
          },
          "qtsvg",
@@ -84,7 +84,16 @@ index 690bcc201..6595647fe 100644
      "chromaprint",
      "fdk-aac",
      {
-@@ -70,12 +72,6 @@
+       "name": "ffmpeg",
+       "features": [
+-        "fedora-ffmpeg-free-safe",
+-        "ffmpeg"
+-      ]
++        "avcodec",
++        "avformat",
++        "swresample"
++      ],
++      "default-features": false
      },
      "fftw3",
      "grantlee",
@@ -97,7 +106,7 @@ index 690bcc201..6595647fe 100644
      "libdjinterop",
      "libebur128",
      "libflac",
-@@ -93,29 +89,17 @@
+@@ -93,29 +91,17 @@
      "libogg",
      "libopusenc",
      "libsndfile",
