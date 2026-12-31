@@ -45,6 +45,7 @@ jobs:
           restore-keys: vcpkg-
       # Stops before the 6 h job limit so finished libraries get saved; a re-run resumes.
       - name: Build libraries
+        id: libs
         timeout-minutes: 270
         working-directory: vcpkg
         run: |
@@ -70,7 +71,11 @@ jobs:
             -DMIXXX_VCPKG_ROOT="$PWD/vcpkg" \
             -DCMAKE_OSX_SYSROOT=iphoneos -DQML=ON -DRUBBERBAND=OFF -DBUILD_TESTING=OFF \
             -DIOS_DEVELOPMENT_TEAM= -DIOS_BUNDLE_IDENTIFIER=mx.marco.mixxx
-          cmake --build build --config Release --target mixxx
+          cmake --build build --config Release --target mixxx -- -quiet -IDEBuildingContinueBuildingAfterErrors=YES > build.log 2>&1 || {
+            grep -n -E -A6 "error:|Undefined symbols|ld: |fatal error|Command .* failed" build.log | head -600 | cut -c1-500
+            tail -60 build.log | cut -c1-500
+            exit 1
+          }
       - name: Package IPA
         run: |
           APP=$(find build -type d -name '*.app' -path '*Release-iphoneos*' | head -1)
@@ -84,7 +89,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "build-${{ github.run_number }}" Mixxx-iPad.ipa --prerelease --title "Mixxx iPad ${{ github.run_number }}" --notes "Experimental. No usar en vivo sin probar horas con la DDJ-SX2."
       - name: Print library logs on failure
-        if: failure()
+        if: failure() && steps.libs.outcome == 'failure'
         run: |
           find vcpkg/buildtrees -name '*arm64*-err.log' -size +0 -o -name '*arm64*-out.log' -mmin -300 | while read -r f; do
             grep -q -i -E 'error:|CMake Error|FAILED:' "$f" || continue

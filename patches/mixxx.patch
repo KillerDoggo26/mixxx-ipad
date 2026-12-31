@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index d91f6ab..b3c1668 100644
+index d91f6ab..c0aa3a1 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -2294,7 +2294,7 @@ elseif(APPLE AND IOS)
@@ -20,6 +20,15 @@ index d91f6ab..b3c1668 100644
          XCODE_ATTRIBUTE_IPHONEOS_DEPLOYMENT_TARGET
            "${CMAKE_OSX_DEPLOYMENT_TARGET}"
      )
+@@ -4747,7 +4747,7 @@ elseif(WIN32)
+   endif()
+ endif()
+ 
+-if(APPLE OR WIN32)
++if((APPLE AND NOT IOS) OR WIN32)
+   # qt_de.qm is just one arbitrary file in the directory that needs to be located;
+   # there is no particular reason to look for this file versus any other one in the directory.
+   if(QT6)
 diff --git a/res/controllers/PIONEER_DDJ-SX2-scripts.js b/res/controllers/PIONEER_DDJ-SX2-scripts.js
 new file mode 100644
 index 0000000..9bba022
