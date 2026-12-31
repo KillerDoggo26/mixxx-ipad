@@ -83,6 +83,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "build-${{ github.run_number }}" Mixxx-iPad.ipa --prerelease --title "Mixxx iPad ${{ github.run_number }}" --notes "Experimental. No usar en vivo sin probar horas con la DDJ-SX2."
+      - name: Print library logs on failure
+        if: failure()
+        run: |
+          find vcpkg/buildtrees -name '*arm64*-err.log' -size +0 -o -name '*arm64*-out.log' -mmin -300 | while read -r f; do
+            grep -q -i -E 'error:|CMake Error|FAILED:' "$f" || continue
+            echo "===== $f"
+            grep -n -i -E -A6 'error:|CMake Error|FAILED:' "$f" | tail -80 | cut -c1-600
+          done
       - name: Save logs on failure
         if: failure()
         uses: actions/upload-artifact@v4

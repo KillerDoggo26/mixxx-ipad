@@ -11,8 +11,34 @@ index fb0c68a41..a56361ab6 100644
  +
  +	deviceInfo->defaultLowInputLatency = 0.008;
  +	deviceInfo->defaultHighInputLatency = 0.080;
+diff --git a/overlay/ports/qtbase/portfile.cmake b/overlay/ports/qtbase/portfile.cmake
+index e3edcbbcb..c8563c597 100644
+--- a/overlay/ports/qtbase/portfile.cmake
++++ b/overlay/ports/qtbase/portfile.cmake
+@@ -66,7 +66,7 @@ foreach(_input IN LISTS input_vars)
+     endif()
+     if("${_input}" IN_LIST FEATURES)
+         string(APPEND INPUT_OPTIONS system)
+-    elseif(_input STREQUAL "libb2" AND NOT VCPKG_TARGET_IS_WINDOWS)
++    elseif(_input STREQUAL "libb2" AND NOT VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_IOS)
+         string(APPEND INPUT_OPTIONS system)
+     elseif(_input STREQUAL "libmd4c")
+         string(APPEND INPUT_OPTIONS qt) # libmd4c is not yet in VCPKG (but required by qtdeclarative)
+diff --git a/overlay/ports/qtbase/vcpkg.json b/overlay/ports/qtbase/vcpkg.json
+index c89c2bd88..c1971a158 100644
+--- a/overlay/ports/qtbase/vcpkg.json
++++ b/overlay/ports/qtbase/vcpkg.json
+@@ -9,7 +9,7 @@
+   "dependencies": [
+     {
+       "name": "libb2",
+-      "platform": "!windows"
++      "platform": "!windows & !ios"
+     },
+     {
+       "name": "pcre2",
 diff --git a/vcpkg.json b/vcpkg.json
-index 690bcc201..7b513f81a 100644
+index 690bcc201..65cabb78a 100644
 --- a/vcpkg.json
 +++ b/vcpkg.json
 @@ -9,27 +9,10 @@
@@ -43,7 +69,7 @@ index 690bcc201..7b513f81a 100644
          "qtdeclarative",
          {
            "name": "qtmultimedia",
-@@ -49,33 +32,48 @@
+@@ -49,33 +32,47 @@
            "platform": "linux"
          },
          "qtsvg",
@@ -96,7 +122,7 @@ index 690bcc201..7b513f81a 100644
 +      "default-features": false
      },
      "fftw3",
-     "grantlee",
+-    "grantlee",
 -    "gtest",
 -    "hidapi",
 -    {
@@ -106,7 +132,12 @@ index 690bcc201..7b513f81a 100644
      "libdjinterop",
      "libebur128",
      "libflac",
-@@ -93,29 +91,17 @@
+@@ -88,34 +85,21 @@
+       "name": "libmad",
+       "platform": "!osx & !ios"
+     },
+-    "liblo",
+     "libmodplug",
      "libogg",
      "libopusenc",
      "libsndfile",
