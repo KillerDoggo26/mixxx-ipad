@@ -38,7 +38,7 @@ index c89c2bd88..c1971a158 100644
      {
        "name": "pcre2",
 diff --git a/vcpkg.json b/vcpkg.json
-index 690bcc201..6ae2bf523 100644
+index 690bcc201..dd8d79089 100644
 --- a/vcpkg.json
 +++ b/vcpkg.json
 @@ -9,27 +9,10 @@
@@ -69,7 +69,7 @@ index 690bcc201..6ae2bf523 100644
          "qtdeclarative",
          {
            "name": "qtmultimedia",
-@@ -49,33 +32,46 @@
+@@ -49,33 +32,47 @@
            "platform": "linux"
          },
          "qtsvg",
@@ -122,7 +122,7 @@ index 690bcc201..6ae2bf523 100644
      },
      "fftw3",
 -    "grantlee",
--    "gtest",
+     "gtest",
 -    "hidapi",
 -    {
 -      "name": "hss1394",
@@ -131,7 +131,7 @@ index 690bcc201..6ae2bf523 100644
      "libdjinterop",
      "libebur128",
      "libflac",
-@@ -88,34 +84,21 @@
+@@ -88,34 +85,21 @@
        "name": "libmad",
        "platform": "!osx & !ios"
      },

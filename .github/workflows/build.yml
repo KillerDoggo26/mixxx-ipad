@@ -72,6 +72,8 @@ jobs:
             -DCMAKE_OSX_SYSROOT=iphoneos -DQML=ON -DRUBBERBAND=OFF -DBUILD_TESTING=OFF \
             -DIOS_DEVELOPMENT_TEAM= -DIOS_BUNDLE_IDENTIFIER=mx.marco.mixxx
           cmake --build build --config Release --target mixxx -- -quiet -IDEBuildingContinueBuildingAfterErrors=YES > build.log 2>&1 || {
+            echo "== errores distintos"
+            grep -E "error:|Undefined symbols" build.log | sed "s/^[^ ]*mixxx-ipad\/mixxx-ipad\///" | sort | uniq -c | sort -rn | head -200 | cut -c1-500
             grep -n -E -A6 "error:|Undefined symbols|ld: |fatal error|Command .* failed" build.log | head -600 | cut -c1-500
             tail -60 build.log | cut -c1-500
             exit 1
